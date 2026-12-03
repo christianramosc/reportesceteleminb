@@ -42,8 +42,11 @@ from . import validar_csf as v
 OK, AVISO, FALLA, INFO = v.OK, v.AVISO, v.FALLA, v.INFO
 
 # Resolución de trabajo: ~200 dpi para OCR; los códigos se reintentan más grandes.
+# La escala 6 (≈430 dpi) solo se usa si con las anteriores faltó algún código:
+# en una impresión a PDF el código de barras viene en una imagen JPEG de
+# ~450 dpi y a menor escala las barras se empastan.
 ESCALA_OCR = 2.6          # puntos PDF -> píxeles (2.6 × 72 ≈ 190 dpi)
-ESCALAS_CODIGOS = (3, 2, 4)
+ESCALAS_CODIGOS = (3, 2, 4, 6)
 LADO_MAX_FOTO = 2600      # una foto de celular se reduce a esto para el OCR
 
 # Caracteres que el OCR confunde entre sí. Se llevan todos a un mismo
@@ -61,8 +64,9 @@ _MESES = "ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE
 # ===========================================================================
 def es_copia_pdf(ruta):
     """(True, motivo) si el PDF es un escaneo o una imagen de la constancia:
-    sin texto, o con cada página cubierta por una sola imagen y un productor
-    que no es el del SAT (escáneres que agregan texto "buscable")."""
+    sin texto, con páginas hechas solo de imágenes (aunque vengan en tiras),
+    o con cada página cubierta por una sola imagen y un productor que no es
+    el del SAT (escáneres que agregan texto "buscable")."""
     try:
         import pdfplumber
         import pypdf
@@ -79,8 +83,17 @@ def es_copia_pdf(ruta):
                     total += any(im["width"] * im["height"] >= fraccion * area for im in p.images)
                 return total
             casi_todo, todo = cubiertas(0.6), cubiertas(0.85)
+            solo_imagenes = all(p.images for p in pdf.pages)
     except Exception:
         return False, ""
+    # "Imprimir a PDF" (p. ej. «Microsoft: Print To PDF») de una constancia
+    # abierta en pantalla guarda cada página en tiras horizontales de imagen y
+    # omite lo blanco: ninguna imagen cubre la página, pero el archivo no trae
+    # ni una letra. Sin esta regla se quedaba en modo digital y salía
+    # "ALTERADA" solo porque no había texto que leer. Mandarla al modo copia es
+    # seguro: ese modo nunca da "sin indicios de alteración".
+    if n and chars == 0 and solo_imagenes:
+        return True, f"el PDF no tiene texto: sus páginas están hechas de imágenes{_de(productor)}"
     # Es copia solo si sus páginas SON imágenes. Un PDF con poco texto y sin
     # imagen de página (p. ej. una constancia fabricada en Word o con IA) se
     # queda en el modo digital, donde fallan sus candados.

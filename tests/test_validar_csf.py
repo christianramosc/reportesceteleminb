@@ -131,6 +131,48 @@ def test_constancia_fabricada_se_detecta(tmp_path):
     assert {"1.3", "1.11", "2.1", "2.5", "3.10"} <= fallas
 
 
+def _impresion_a_pdf(ruta, productor="Microsoft: Print To PDF"):
+    """Como guarda "Imprimir a PDF" una constancia abierta en pantalla: sin
+    texto; cada renglón con tinta es una tira de imagen y lo blanco se omite,
+    así que ninguna imagen cubre la página."""
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.utils import ImageReader
+    from reportlab.pdfgen import canvas
+    tira = Image.new("RGB", (2345, 37), "white")
+    tira.paste((60, 60, 60), (100, 10, 1200, 27))
+    c = canvas.Canvas(ruta, pagesize=letter)
+    c.setProducer(productor)
+    for _ in range(2):
+        for y in range(80, 720, 40):
+            c.drawImage(ImageReader(tira), 0, y, width=612, height=9.6)
+        c.showPage()
+    c.save()
+    return ruta
+
+
+def test_impresion_a_pdf_en_tiras_va_al_modo_copia(tmp_path):
+    from herramientas import csf_escaneo
+    ruta = _impresion_a_pdf(str(tmp_path / "impresa.pdf"))
+    es_copia, motivo = csf_escaneo.es_copia_pdf(ruta)
+    assert es_copia and "Microsoft: Print To PDF" in motivo
+    a = v.analizar_csf(ruta, hoy=HOY)
+    # Antes se quedaba en modo digital y salía "ALTERADA" solo por no tener texto.
+    assert a.modo == "copia" and a.veredicto == "NO VERIFICABLE"
+
+
+def test_pdf_sin_texto_ni_imagenes_se_queda_en_modo_digital(tmp_path):
+    """Solo trazos, ni letras ni imágenes: no es la foto de nada, se revisa como archivo."""
+    from reportlab.lib.pagesizes import letter
+    from reportlab.pdfgen import canvas
+    from herramientas import csf_escaneo
+    ruta = str(tmp_path / "trazos.pdf")
+    c = canvas.Canvas(ruta, pagesize=letter)
+    c.rect(40, 600, 300, 100, fill=1)
+    c.save()
+    assert csf_escaneo.es_copia_pdf(ruta) == (False, "")
+    assert v.analizar_csf(ruta, hoy=HOY).modo == "digital"
+
+
 def test_foto_sin_codigos_no_es_verificable(tmp_path):
     ruta = str(tmp_path / "foto.jpg")
     Image.new("RGB", (600, 400), "white").save(ruta, quality=90)
