@@ -168,6 +168,11 @@ class Reporte:
         juntos = pd.concat([self.financiados, self.no_financiados])[["agencia", "pdv"]]
         return sorted(set(juntos.itertuples(index=False, name=None)))
 
+    def pdvs_de_marca(self, marca):
+        """Solo los PDV de una marca: su agencia empieza con ella ("MG TEPIC").
+        El reporte no trae columna de marca y mezcla las de todo el país."""
+        return [p for p in self.pdvs() if p[0].upper().split()[:1] == [marca.upper()]]
+
 
 def leer(nombre, contenido):
     """Lee el ZIP o el Excel semanal (bytes) y devuelve un Reporte."""

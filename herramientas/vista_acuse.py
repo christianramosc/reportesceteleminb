@@ -15,7 +15,7 @@ import ui_estilos as ui
 from . import faltantes as _falt
 from . import fechas as _fechas
 from .acuse_faltantes import CODIGOS, DOC_COLUMNS, DatosAcuse
-from .config import ACUSE_EJECUTIVO, ACUSE_PDV, ACUSE_RECEPTOR
+from .config import ACUSE_EJECUTIVO, ACUSE_MARCA, ACUSE_PDV, ACUSE_RECEPTOR
 
 # Si existe, se usa siempre y ya no hay que subir el logo cada semana.
 RUTA_LOGO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -55,8 +55,11 @@ def _columnas():
 
 
 def _elegir_pdv(reporte, clave, al_cambiar):
-    pdvs = reporte.pdvs()
-    # El reporte trae cientos de PDV: el propio queda elegido de entrada.
+    pdvs = reporte.pdvs_de_marca(ACUSE_MARCA)
+    if not pdvs:
+        st.warning(f"Este reporte no trae ningún PDV de {ACUSE_MARCA}.", icon=":material/store:")
+        return None
+    # El PDV propio queda elegido de entrada.
     propio = next((i for i, (agencia, _) in enumerate(pdvs)
                    if _falt._clave(agencia) == _falt._clave(ACUSE_PDV)), None)
     elegido = st.selectbox("PDV", pdvs, index=propio, key=f"{clave}_pdv", on_change=al_cambiar,

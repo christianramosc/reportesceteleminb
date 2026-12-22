@@ -17,6 +17,7 @@ ANALISTA_DEFECTO = "Christian Ramos"
 # Acuse de reporte faltantes: valores con los que abre la página (se pueden
 # cambiar ahí mismo). ACUSE_PDV se escribe como viene en el reporte.
 ACUSE_PDV = "MG COLIMA PYD"
+ACUSE_MARCA = "MG"          # solo se ofrecen los PDV de esta marca
 ACUSE_EJECUTIVO = "DANIEL VALENTE VALLEJO"
 ACUSE_RECEPTOR = "CHRISTIAN RAMOS CASTILLO"
 
