@@ -1,6 +1,7 @@
 """Adaptador del acuse de reporte de faltantes para el registro."""
 
 from . import acuse_faltantes as _acuse
+from . import acuse_excel as _excel
 from . import faltantes as _falt
 from .registro import Herramienta
 
@@ -13,7 +14,8 @@ def ejecutar(rutas_archivos, carpeta_salida="salida", datos_acuse=None, expedien
     listos = [{**e, "comentario": e["comentario"].strip() or _falt.comentario_automatico(e)}
               for e in expedientes]
     print(f"{datos_acuse.nombre_pdv}: {len(listos)} renglones en el acuse.")
-    return [_acuse.construir(datos_acuse, listos, carpeta_salida)]
+    return [_acuse.construir(datos_acuse, listos, carpeta_salida),
+            _excel.construir(datos_acuse, listos, carpeta_salida)]
 
 
 def capturar(archivos, clave, al_cambiar):
@@ -27,7 +29,7 @@ HERRAMIENTA = Herramienta(
     descripcion=(
         "Sube el reporte semanal de faltantes y revisa la lista de tu PDV, que ya viene "
         "armada: solo faltan los números de factura y la guía. Se genera el acuse de "
-        "entrega a resguardo en PDF."
+        "entrega a resguardo en PDF y en Excel editable, listos para imprimir."
     ),
     multiple_archivos=False,
     tipos_permitidos=["zip", "xlsx", "xlsm"],
