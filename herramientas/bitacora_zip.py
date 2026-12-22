@@ -788,7 +788,7 @@ def procesar_zip_a_excel(ruta_zip: str, nombre_base: str = None,
     os.makedirs(carpeta_salida, exist_ok=True)
 
     print(f"\n{'='*60}")
-    print(f"   RELACIÓN DE CLIENTES — MG COLIMA ({nombre_base})")
+    print(f"   RELACIÓN DE CLIENTES ({nombre_base})")
     print(f"{'='*60}")
 
     carpeta_raiz = extraer_zip(ruta_zip, carpeta_trabajo)

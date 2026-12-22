@@ -17,7 +17,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.platypus import Table
 from streamlit.testing.v1 import AppTest
 
-from conftest import construir_bitacora
+from conftest import DATOS, capturar_datos, construir_bitacora
 from herramientas import REGISTRO, lateral, vista_bitacora
 from herramientas import reporte_base as base
 
@@ -40,7 +40,7 @@ def _ejecutar(identificador, rutas, destino, **opciones):
     herramienta = next(h for h in REGISTRO if h.id == identificador)
     registro = io.StringIO()
     with contextlib.redirect_stdout(registro):
-        resultado = herramienta.ejecutar(rutas, carpeta_salida=str(destino), **opciones)
+        resultado = herramienta.ejecutar(rutas, carpeta_salida=str(destino), **{**DATOS, **opciones})
     return resultado, registro.getvalue()
 
 
@@ -122,6 +122,7 @@ def test_los_vendedores_se_eligen_de_una_lista_con_los_del_excel(app):
     assert list(lista.options) == ["Ana Ruiz", "Diego Lara", "Luis Mora", "Sofia Paz"]
 
     lista.set_value(["Luis Mora"]).run()
+    capturar_datos(app, "resumen_vendedor")
     app.button(key="generar_resumen_vendedor").click().run()
     assert not app.exception and not app.error, [e.value for e in app.error]
     archivos = dict(app.session_state["resultado_resumen_vendedor"]["archivos"])
@@ -234,6 +235,7 @@ def test_la_app_manda_el_mes_anterior_al_reporte(app):
         ("Octubre.xlsx", _excel_bytes(construir_bitacora(n=30), "OCTUBRE 2026"), XLSX)).run()
     app.file_uploader(key="anteriores_resumen_mensual").set_value(
         ("Septiembre.xlsx", _excel_bytes(_septiembre(), "SEPTIEMBRE 2026"), XLSX)).run()
+    capturar_datos(app, "resumen_mensual")
     app.button(key="generar_resumen_mensual").click().run()
     assert not app.exception and not app.error, [e.value for e in app.error]
     assert "Mes anterior para comparar: Septiembre.xlsx" in \

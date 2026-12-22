@@ -27,8 +27,6 @@ from herramientas import estatus as _est
 from herramientas import fechas as _fechas
 from herramientas import vista_bitacora as _vista
 from herramientas.ejecucion import ejecutar_aislado
-from herramientas.config import ANALISTA_DEFECTO as _ANALISTA_DEFECTO
-from herramientas.config import PDV_DEFECTO as _PDV_DEFECTO
 
 # =======================================================================
 # MANEJO DE ARCHIVOS — datos personales
@@ -356,6 +354,7 @@ with st.container(border=True, key="tarjeta_archivo"):
                 archivos_anteriores = anteriores if varios_meses else [anteriores]
 
 # --- 2. Datos del reporte (solo si la herramienta los pide) --------------
+faltan_datos = []       # campos obligatorios vacíos: sin ellos no se genera
 if tiene_opciones:
     with st.container(border=True, key="tarjeta_datos"):
         ui.paso(2, "Datos del reporte",
@@ -364,11 +363,16 @@ if tiene_opciones:
         if herramienta.pide_pdv_e_implant:
             col_pdv, col_analista = st.columns(2)
             opciones["nombre_pdv"] = col_pdv.text_input(
-                "Nombre del PDV", value=_PDV_DEFECTO, key=f"pdv_{herramienta.id}",
+                "Nombre del PDV *", key=f"pdv_{herramienta.id}", placeholder="Obligatorio",
+                on_change=_olvidar_resultado, args=(clave_resultado,),
             )
             opciones["nombre_analista"] = col_analista.text_input(
-                "Implant", value=_ANALISTA_DEFECTO, key=f"analista_{herramienta.id}",
+                "Implant *", key=f"analista_{herramienta.id}", placeholder="Obligatorio",
+                on_change=_olvidar_resultado, args=(clave_resultado,),
             )
+            faltan_datos = [nombre for nombre, campo in (("Nombre del PDV", "nombre_pdv"),
+                                                         ("Implant", "nombre_analista"))
+                            if not opciones[campo].strip()]
             # Lo que los datos no traen. Se imprime en la portada, antes de
             # las acciones recomendadas; vacío, simplemente no aparece.
             opciones["mensaje_principal"] = st.text_area(
@@ -426,11 +430,15 @@ if herramienta.capturar and archivos_subidos:
     captura_lista = capturado is not None
     opciones.update(capturado or {})
 
+if faltan_datos and archivos_subidos:
+    st.caption(f":red[Para generar, captura: {' e '.join(faltan_datos)}.]")
+
+listo = bool(archivos_subidos) and captura_lista and not faltan_datos
 generar = st.button(herramienta.texto_generar, key=f"generar_{herramienta.id}",
                     type="primary", icon=":material/bolt:", width="stretch",
-                    disabled=not archivos_subidos or not captura_lista)
+                    disabled=not listo)
 
-if generar and archivos_subidos and captura_lista:
+if generar and listo:
     with st.spinner("Generando el reporte. Puede tardar uno o dos minutos."):
         try:
             archivos, registro, resumen = _procesar(herramienta, archivos_subidos, opciones,

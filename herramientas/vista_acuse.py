@@ -15,7 +15,7 @@ import ui_estilos as ui
 from . import faltantes as _falt
 from . import fechas as _fechas
 from .acuse_faltantes import CODIGOS, DOC_COLUMNS, DatosAcuse
-from .config import ACUSE_EJECUTIVO, ACUSE_MARCA, ACUSE_PDV, ACUSE_RECEPTOR
+from .config import ACUSE_EJECUTIVO, ACUSE_MARCA
 
 # Si existe, se usa siempre y ya no hay que subir el logo cada semana.
 RUTA_LOGO = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
@@ -59,17 +59,11 @@ def _elegir_pdv(reporte, clave, al_cambiar):
     if not pdvs:
         st.warning(f"Este reporte no trae ningún PDV de {ACUSE_MARCA}.", icon=":material/store:")
         return None
-    # El PDV propio queda elegido de entrada.
-    propio = next((i for i, (agencia, _) in enumerate(pdvs)
-                   if _falt._clave(agencia) == _falt._clave(ACUSE_PDV)), None)
-    elegido = st.selectbox("PDV", pdvs, index=propio, key=f"{clave}_pdv", on_change=al_cambiar,
-                           format_func=lambda p: f"{p[0]} · {p[1]}" if p[1] else p[0],
-                           placeholder="Elige el PDV",
-                           help="Escribe para buscar. La lista de abajo se filtra con el PDV elegido.")
-    if propio is None:
-        st.info(f"{ACUSE_PDV} no aparece en este reporte: no tiene faltantes esta semana. "
-                "Puedes elegir otro PDV.", icon=":material/info:")
-    return elegido
+    # Sin PDV elegido de entrada: es obligatorio escogerlo.
+    return st.selectbox("PDV *", pdvs, index=None, key=f"{clave}_pdv", on_change=al_cambiar,
+                        format_func=lambda p: f"{p[0]} · {p[1]}" if p[1] else p[0],
+                        placeholder="Elige el PDV (obligatorio)",
+                        help="Escribe para buscar. Si un PDV no aparece, no tiene faltantes en este reporte.")
 
 
 def _tabla_reporte(renglones, clave, al_cambiar):
@@ -166,10 +160,10 @@ def _datos(agencia, pdv, clave, clave_pdv, al_cambiar):
                           placeholder="Vacío si aún no la tienes")
     fecha = izq.date_input("Fecha de entrega", value=_fechas.hoy(), format="DD/MM/YYYY",
                            key=f"{clave}_fecha", on_change=al_cambiar)
-    ejecutivo = der.text_input("Ejecutivo", value=ACUSE_EJECUTIVO, key=f"{clave}_ejecutivo",
+    ejecutivo = der.text_input("Ejecutivo *", value=ACUSE_EJECUTIVO, key=f"{clave}_ejecutivo",
                                on_change=al_cambiar)
-    receptor = izq.text_input("Nombre en la firma", value=ACUSE_RECEPTOR, key=f"{clave}_receptor",
-                              on_change=al_cambiar)
+    receptor = izq.text_input("Nombre en la firma *", key=f"{clave}_receptor", on_change=al_cambiar,
+                              placeholder="Obligatorio: quien firma de recibido")
     with st.expander("Más opciones", icon=":material/tune:"):
         filas = st.number_input("Filas en blanco al final", 0, 40, 8, key=f"{clave}_filas",
                                 on_change=al_cambiar,
@@ -239,4 +233,9 @@ def capturar(archivos, clave, al_cambiar):
                + "".join(f" · {t}: {n}" for t, n in cuenta if n))
     _avisos(expedientes)
     datos = _datos(agencia, pdv, clave, clave_tabla, al_cambiar)
-    return {"datos_acuse": datos, "expedientes": expedientes} if expedientes else None
+    faltan = [t for t, v in (("Ejecutivo", datos.ejecutivo), ("Nombre en la firma", datos.receptor)) if not v]
+    if faltan:
+        st.caption(f":red[Para generar, captura: {' y '.join(faltan)}.]")
+    if faltan or not expedientes:
+        return None
+    return {"datos_acuse": datos, "expedientes": expedientes}
