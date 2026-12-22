@@ -8,9 +8,11 @@ import zipfile
 import pandas as pd
 import pdfplumber
 import pytest
+from openpyxl import load_workbook
 from streamlit.testing.v1 import AppTest
 
 from herramientas import REGISTRO
+from herramientas import acuse_excel
 from herramientas import acuse_faltantes as acuse
 from herramientas import faltantes as falt
 from test_app import APP, _elegir, _subir
@@ -198,6 +200,51 @@ def test_lista_larga_repite_el_encabezado_y_no_pierde_folios(tmp_path):
     assert all(str(30000000 + i) in todo for i in range(60)) and "QUIEN RECIBE" in paginas[-1]
 
 
+# --- Excel ----------------------------------------------------------------
+def _excel(tmp_path, n_buros, comentario="BURO DE CREDITO", nombre="CLIENTE DE PRUEBA"):
+    exp = [{"folio": f"{30000000 + i}", "nombre": nombre, "tipo": falt.BURO,
+            "original": ["BDC"], "copia": ["ID"], "comentario": comentario} for i in range(n_buros)]
+    exp.append({"folio": "40000000", "nombre": "ULTIMO", "tipo": falt.COMPLETO, "original": COMPLETO,
+                "copia": [], "comentario": "EXPEDIENTE COMPLETO / FACTURA CFN000000467"})
+    datos = acuse.DatosAcuse("EJECUTIVO", ACUSE_PDV, str(PDV), "QUIEN RECIBE", HOY, "0099")
+    ruta = acuse_excel.construir(datos, exp, str(tmp_path))
+    return load_workbook(ruta)["Acuse"], load_workbook(ruta, data_only=True)["Acuse"]
+
+
+def _formulas(ws):
+    return {c.coordinate: c.value for f in ws.iter_rows() for c in f if c.data_type == "f"}
+
+
+def test_excel_listo_para_imprimir_en_una_hoja(tmp_path):
+    ws, valores = _excel(tmp_path, 12)
+    assert ws.page_setup.paperSize == "1" or ws.page_setup.paperSize == 1      # carta
+    assert ws.page_setup.orientation == "portrait"
+    assert ws.sheet_properties.pageSetUpPr.fitToPage and ws.page_setup.fitToHeight == 1
+    assert ws.page_margins.left == ws.page_margins.top == pytest.approx(0.28)
+    assert ws.print_area == f"'Acuse'!$A$1:$T${ws.max_row}"
+    assert ws["B7"].value == 30000000 and ws["E7"].value == "X" and ws["F7"].value == "C"
+    assert ws["I3"].value == "0099"                    # la guía conserva sus ceros
+    # Totales con fórmula, y ya calculados para la vista previa.
+    formulas = _formulas(ws)
+    assert len(formulas) == 2 and all("COUNTIF" in f for f in formulas.values())
+    assert sorted(valores[c].value for c in formulas) == [1, 12]
+
+
+def test_excel_largo_repite_encabezado_y_no_parte_el_cierre(tmp_path):
+    ws, _ = _excel(tmp_path, 70)
+    assert ws.print_title_rows == "$6:$6" and not ws.sheet_properties.pageSetUpPr.fitToPage
+    totales = next(c.row for c in ws["A"] if c.value == "Total de expedientes completos")
+    saltos = [b.id for b in ws.row_breaks.brk]
+    assert saltos and not any(b >= totales for b in saltos)
+
+
+def test_excel_no_convierte_texto_en_formula_y_respeta_el_total(tmp_path):
+    ws, valores = _excel(tmp_path, 3, comentario="OTRO TEXTO", nombre="=1+1")
+    assert ws["C7"].value == "=1+1" and ws["C7"].data_type == "s"
+    totales = next(c.row for c in ws["A"] if c.value == "Total de expedientes completos")
+    assert ws.cell(totales, 18).value == 3             # sin fórmula: contaría 0
+
+
 # --- En la app ------------------------------------------------------------
 @pytest.fixture
 def app():
@@ -233,7 +280,8 @@ def test_de_punta_a_punta_en_la_app(app):
     assert not any("factura" in w.value for w in app.warning)
     app.button(key="generar_acuse_faltantes").click().run()
     assert not app.exception and not app.error
-    (nombre, pdf), = app.session_state["resultado_acuse_faltantes"]["archivos"]
+    (nombre, pdf), (nombre_excel, _) = app.session_state["resultado_acuse_faltantes"]["archivos"]
+    assert nombre_excel == nombre.replace(".pdf", ".xlsx")
     assert nombre.startswith("ACUSE_MGPRUEBA_")
     with pdfplumber.open(io.BytesIO(pdf)) as doc:
         texto = doc.pages[0].extract_text()
@@ -267,7 +315,8 @@ def test_acuse_de_otro_pdv_con_numero_y_ejecutivo_corregidos(app):
     _campo(app, "Ejecutivo *").set_value("OTRO EJECUTIVO").run()
     app.button(key="generar_acuse_faltantes").click().run()
     assert not app.exception and not app.error
-    (nombre, pdf), = app.session_state["resultado_acuse_faltantes"]["archivos"]
+    (nombre, pdf), (nombre_excel, _) = app.session_state["resultado_acuse_faltantes"]["archivos"]
+    assert nombre_excel == nombre.replace(".pdf", ".xlsx")
     assert nombre.startswith("ACUSE_MGOTRA_")
     with pdfplumber.open(io.BytesIO(pdf)) as doc:
         texto = doc.pages[0].extract_text()

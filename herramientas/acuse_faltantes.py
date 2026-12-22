@@ -40,6 +40,9 @@ DOC_COLUMNS = [
     ("AMORT", "Tabla de Amortización"), ("SEG", "Seguro de Vida Cardif"),
     ("MSCQ", "Formato MSCQ"), ("POL", "Pólizas de Seguro"), ("CHK", "Checklist"),
 ]
+NOTA = ("NOTA: Este acuse deberá integrarse en la valija para el envío de documentos a "
+        "resguardo a GD. Para entrega en ventanilla, deberán entregar 2 tantos: uno se "
+        "queda en GD para cotejo y el otro se sella de recibido.")
 CODIGOS = [c for c, _ in DOC_COLUMNS]
 _COLUMNA_DE = {c: i for i, c in enumerate(CODIGOS)}
 
@@ -58,6 +61,8 @@ DATA_ROW_H = 14.5
 HEADER_LABEL_SIZE = 6.3
 MAX_LINEAS_CELDA = 2
 CELL_PAD_X, CELL_PAD_Y = 3, 5
+ALTO_DATOS = 88          # título y datos del envío, arriba de la tabla
+ALTO_ENCABEZADO = max(stringWidth(t, FONT_BOLD, HEADER_LABEL_SIZE) for _, t in DOC_COLUMNS) + 8
 ALTO_CIERRE = 163        # totales + leyenda + nota + comentarios + firma
 
 
@@ -175,7 +180,7 @@ def _titulo_y_datos(c, d):
 
 
 def _encabezado_tabla(c, arriba):
-    alto = max(stringWidth(t, FONT_BOLD, HEADER_LABEL_SIZE) for _, t in DOC_COLUMNS) + 8
+    alto = ALTO_ENCABEZADO
     y = arriba - alto
     titulos = {0: "# PDV", 1: "Folio", 2: "Nombre del Cliente", len(COL_WIDTHS) - 1: "Comentarios"}
     for i, w in enumerate(COL_WIDTHS):
@@ -193,7 +198,7 @@ def _encabezado_tabla(c, arriba):
     return y
 
 
-def _medir(exp):
+def medir(exp):
     """(alto de la fila, texto del nombre, texto del comentario) ya ajustados."""
     if exp is None:
         return DATA_ROW_H, None, None
@@ -257,11 +262,8 @@ def _cierre(c, y, expedientes, receptor):
     c.drawString(MARGIN + 300, y, "(vacío) = No aplica o no entregado")
     y -= 16
 
-    nota = ("NOTA: Este acuse deberá integrarse en la valija para el envío de documentos a "
-            "resguardo a GD. Para entrega en ventanilla, deberán entregar 2 tantos: uno se "
-            "queda en GD para cotejo y el otro se sella de recibido.")
     c.setFont(FONT_IT, 7.8)
-    for linea in _lineas(nota, FONT_IT, 7.8, CONTENT_WIDTH):
+    for linea in _lineas(NOTA, FONT_IT, 7.8, CONTENT_WIDTH):
         c.drawString(MARGIN, y, linea)
         y -= 9.5
     y -= 8
@@ -289,39 +291,42 @@ def _cierre(c, y, expedientes, receptor):
 # =======================================================================
 # DOCUMENTO
 # =======================================================================
-def _hojas(alturas, y, alto_encabezado):
+def hojas(alturas):
     """Cuántas hojas ocupa la tabla con su cierre, sin dibujar nada."""
-    hojas = 1
+    cuantas, y = 1, PAGE_H - MARGIN - ALTO_DATOS - ALTO_ENCABEZADO
     for alto in alturas:
         if y - alto < MARGIN:
-            hojas, y = hojas + 1, PAGE_H - MARGIN - alto_encabezado
+            cuantas, y = cuantas + 1, PAGE_H - MARGIN - ALTO_ENCABEZADO
         y -= alto
-    return hojas + (y - ALTO_CIERRE < MARGIN)
+    return cuantas + (y - ALTO_CIERRE < MARGIN)
 
 
-def _filas_en_blanco(expedientes, pedidas, y, alto_encabezado):
+def filas_en_blanco(expedientes, pedidas):
     """Las filas en blanco pedidas, o menos si así se ahorra una hoja: son un
     extra y no deben mandar la firma sola a otra página."""
-    alturas = [_medir(e)[0] for e in expedientes]
+    alturas = [medir(e)[0] for e in expedientes]
     opciones = range(pedidas, -1, -1)
-    return min(opciones, key=lambda n: (_hojas(alturas + [DATA_ROW_H] * n, y, alto_encabezado), -n))
+    return min(opciones, key=lambda n: (hojas(alturas + [DATA_ROW_H] * n), -n))
+
+
+def ruta_salida(datos, carpeta_salida, extension):
+    os.makedirs(carpeta_salida, exist_ok=True)
+    pdv = _nombres.seguro(datos.nombre_pdv).replace(" ", "")
+    return os.path.join(carpeta_salida, f"ACUSE_{pdv}_{datos.fecha:%Y-%m-%d}.{extension}")
 
 
 def construir(datos, expedientes, carpeta_salida="salida"):
     """Genera el PDF y devuelve su ruta. Cada expediente es un dict con folio,
     nombre, tipo, original, copia y comentario."""
-    os.makedirs(carpeta_salida, exist_ok=True)
-    pdv = _nombres.seguro(datos.nombre_pdv).replace(" ", "")
-    ruta = os.path.join(carpeta_salida, f"ACUSE_{pdv}_{datos.fecha:%Y-%m-%d}.pdf")
+    ruta = ruta_salida(datos, carpeta_salida, "pdf")
 
     c = canvas.Canvas(ruta, pagesize=letter)
     c.setTitle(f"Acuse de entrega - {datos.nombre_pdv}")
-    inicio = _titulo_y_datos(c, datos)
-    y = _encabezado_tabla(c, inicio)
+    y = _encabezado_tabla(c, _titulo_y_datos(c, datos))
 
-    filas = list(expedientes) + [None] * _filas_en_blanco(expedientes, datos.filas_extra, y, inicio - y)
+    filas = list(expedientes) + [None] * filas_en_blanco(expedientes, datos.filas_extra)
     for i, exp in enumerate(filas):
-        medidas = _medir(exp)
+        medidas = medir(exp)
         if y - medidas[0] < MARGIN:
             c.showPage()
             y = _encabezado_tabla(c, PAGE_H - MARGIN)
