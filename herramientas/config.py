@@ -14,6 +14,12 @@ NOMBRE_EMPRESA = "AUTOEXPRESS INBURSA"
 PDV_DEFECTO = "MG Colima PYD"
 ANALISTA_DEFECTO = "Christian Ramos"
 
+# Acuse de reporte faltantes: valores con los que abre la página (se pueden
+# cambiar ahí mismo). ACUSE_PDV se escribe como viene en el reporte.
+ACUSE_PDV = "MG COLIMA PYD"
+ACUSE_EJECUTIVO = "DANIEL VALENTE VALLEJO"
+ACUSE_RECEPTOR = "CHRISTIAN RAMOS CASTILLO"
+
 
 @dataclass(frozen=True)
 class DatosReporte:

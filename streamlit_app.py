@@ -321,7 +321,7 @@ with st.container(border=True, key="tarjeta_archivo"):
         label_visibility="collapsed",
         key=f"uploader_{herramienta.id}",
         on_change=_olvidar_resultado,
-        args=(clave_resultado, f"vend_{herramienta.id}"),
+        args=(clave_resultado, f"vend_{herramienta.id}", f"captura_{herramienta.id}"),
     )
     if archivos_subidos and not herramienta.multiple_archivos:
         archivos_subidos = [archivos_subidos]
@@ -415,11 +415,22 @@ if tiene_opciones:
                 if texto_meses.strip():
                     opciones["nombres_meses"] = [l.strip() for l in texto_meses.splitlines() if l.strip()]
 
-generar = st.button("Generar reporte", key=f"generar_{herramienta.id}",
-                    type="primary", icon=":material/bolt:", width="stretch",
-                    disabled=not archivos_subidos)
+# --- 2. Paso propio de la herramienta (ej. la tabla del acuse) -------------
+captura_lista = True
+if herramienta.capturar and archivos_subidos:
+    with st.container(border=True, key="tarjeta_captura"):
+        capturado = herramienta.capturar(
+            archivos_subidos, f"captura_{herramienta.id}",
+            lambda: _olvidar_resultado(clave_resultado),
+        )
+    captura_lista = capturado is not None
+    opciones.update(capturado or {})
 
-if generar and archivos_subidos:
+generar = st.button(herramienta.texto_generar, key=f"generar_{herramienta.id}",
+                    type="primary", icon=":material/bolt:", width="stretch",
+                    disabled=not archivos_subidos or not captura_lista)
+
+if generar and archivos_subidos and captura_lista:
     with st.spinner("Generando el reporte. Puede tardar uno o dos minutos."):
         try:
             archivos, registro, resumen = _procesar(herramienta, archivos_subidos, opciones,
@@ -441,7 +452,7 @@ if generar and archivos_subidos:
 
 # --- 3. Resultado en la página (si la herramienta lo ofrece) --------------
 resultado = st.session_state.get(clave_resultado)
-paso_siguiente = 3 if tiene_opciones else 2
+paso_siguiente = 3 if tiene_opciones or herramienta.capturar else 2
 if resultado and resultado.get("resumen") is not None and herramienta.mostrar_resumen:
     with st.container(border=True, key="tarjeta_resumen"):
         ui.paso(paso_siguiente, "Resultado",

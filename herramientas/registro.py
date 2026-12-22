@@ -52,6 +52,15 @@ class Herramienta:
     meses_anteriores: Optional[str] = None
     ayuda_meses_anteriores: str = ""
 
+    # --- Paso 2 propio (opcional) -----------------------------------------
+    # Para lo que no cabe en los campos de arriba, ej. una tabla editable con
+    # el contenido del archivo. capturar(archivos, clave, al_cambiar) dibuja
+    # el paso y regresa un dict de opciones para ejecutar(), o None si todavía
+    # no se puede generar. Lo que guarde en st.session_state[clave] se borra
+    # al cambiar el archivo.
+    capturar: Optional[Callable[..., Optional[dict]]] = None
+    texto_generar: str = "Generar reporte"
+
     # --- Guía de uso (opcional) -------------------------------------------
     # Rutas desde la raíz del repo. Si hay guía, la página muestra un
     # desplegable con la imagen (guia_vista) y el botón para bajar el PDF.
