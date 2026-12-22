@@ -61,7 +61,8 @@ def _elegir_pdv(reporte, clave, al_cambiar):
                    if _falt._clave(agencia) == _falt._clave(ACUSE_PDV)), None)
     elegido = st.selectbox("PDV", pdvs, index=propio, key=f"{clave}_pdv", on_change=al_cambiar,
                            format_func=lambda p: f"{p[0]} · {p[1]}" if p[1] else p[0],
-                           placeholder="Elige el PDV")
+                           placeholder="Elige el PDV",
+                           help="Escribe para buscar. La lista de abajo se filtra con el PDV elegido.")
     if propio is None:
         st.info(f"{ACUSE_PDV} no aparece en este reporte: no tiene faltantes esta semana. "
                 "Puedes elegir otro PDV.", icon=":material/info:")
@@ -152,15 +153,19 @@ def _avisos(expedientes):
                    icon=":material/checklist:")
 
 
-def _datos(agencia, pdv, clave, al_cambiar):
+def _datos(agencia, pdv, clave, clave_pdv, al_cambiar):
+    """clave_pdv: para lo que cambia con el PDV o el archivo. Así la guía y el
+    número de un PDV no se quedan escritos en el acuse de otro."""
     izq, der = st.columns(2)
-    guia = izq.text_input("Número de guía", key=f"{clave}_guia", on_change=al_cambiar,
+    numero = izq.text_input("Número de PDV", value=pdv, key=f"{clave_pdv}_numero", on_change=al_cambiar,
+                            help="Sale del reporte. Corrígelo aquí si viene mal; solo cambia en el acuse.")
+    guia = der.text_input("Número de guía", key=f"{clave_pdv}_guia", on_change=al_cambiar,
                           placeholder="Vacío si aún no la tienes")
-    fecha = der.date_input("Fecha de entrega", value=_fechas.hoy(), format="DD/MM/YYYY",
+    fecha = izq.date_input("Fecha de entrega", value=_fechas.hoy(), format="DD/MM/YYYY",
                            key=f"{clave}_fecha", on_change=al_cambiar)
-    ejecutivo = izq.text_input("Ejecutivo", value=ACUSE_EJECUTIVO, key=f"{clave}_ejecutivo",
+    ejecutivo = der.text_input("Ejecutivo", value=ACUSE_EJECUTIVO, key=f"{clave}_ejecutivo",
                                on_change=al_cambiar)
-    receptor = der.text_input("Nombre en la firma", value=ACUSE_RECEPTOR, key=f"{clave}_receptor",
+    receptor = izq.text_input("Nombre en la firma", value=ACUSE_RECEPTOR, key=f"{clave}_receptor",
                               on_change=al_cambiar)
     with st.expander("Más opciones", icon=":material/tune:"):
         filas = st.number_input("Filas en blanco al final", 0, 40, 8, key=f"{clave}_filas",
@@ -175,7 +180,7 @@ def _datos(agencia, pdv, clave, al_cambiar):
                                   key=f"{clave}_logo", on_change=al_cambiar)
         if subido:
             logo = subido.getvalue()
-    return DatosAcuse(ejecutivo.strip(), agencia, pdv, receptor.strip(), fecha or _fechas.hoy(),
+    return DatosAcuse(ejecutivo.strip(), agencia, numero.strip(), receptor.strip(), fecha or _fechas.hoy(),
                       guia.strip(), logo, int(filas))
 
 
@@ -230,5 +235,5 @@ def capturar(archivos, clave, al_cambiar):
     st.caption(f"**{len(expedientes)} renglones en el acuse**"
                + "".join(f" · {t}: {n}" for t, n in cuenta if n))
     _avisos(expedientes)
-    datos = _datos(agencia, pdv, clave, al_cambiar)
+    datos = _datos(agencia, pdv, clave, clave_tabla, al_cambiar)
     return {"datos_acuse": datos, "expedientes": expedientes} if expedientes else None

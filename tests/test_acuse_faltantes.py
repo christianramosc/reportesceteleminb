@@ -207,6 +207,10 @@ def app():
     return at
 
 
+def _campo(app, etiqueta):
+    return next(t for t in app.text_input if t.label == etiqueta)
+
+
 def test_de_punta_a_punta_en_la_app(app):
     assert any(h.nombre_corto == "Acuse de reporte faltantes" for h in REGISTRO)
     _subir(app, "acuse_faltantes", ("semana.zip", _version("normal"), "application/zip"))
@@ -218,7 +222,7 @@ def test_de_punta_a_punta_en_la_app(app):
     assert sorted(t.label.split(" · ")[0] for t in facturas) == ["101", "102", "103"]
     for t in facturas:
         t.set_value("467")
-    app.text_input(key="captura_acuse_faltantes_guia").set_value("555").run()
+    _campo(app, "Número de guía").set_value("555").run()
     assert not any("factura" in w.value for w in app.warning)
     app.button(key="generar_acuse_faltantes").click().run()
     assert not app.exception and not app.error
@@ -231,7 +235,7 @@ def test_de_punta_a_punta_en_la_app(app):
     assert "VIEJO SIN FECHA" not in texto and "AJENO" not in texto
 
     # Editar después de generar quita la descarga anterior.
-    app.text_input(key="captura_acuse_faltantes_guia").set_value("556").run()
+    _campo(app, "Número de guía").set_value("556").run()
     assert "resultado_acuse_faltantes" not in app.session_state
 
 
@@ -248,3 +252,23 @@ def test_pdv_sin_faltantes_esta_semana(app):
                                     "application/octet-stream"))
     assert any("no aparece en este reporte" in i.value for i in app.info)
     assert app.button(key="generar_acuse_faltantes").disabled
+
+
+def test_acuse_de_otro_pdv_con_numero_y_ejecutivo_corregidos(app):
+    _subir(app, "acuse_faltantes", ("semana.zip", _version("normal"), "application/zip"))
+    _campo(app, "Número de guía").set_value("555").run()
+    app.selectbox(key="captura_acuse_faltantes_pdv").set_value(("OTRA AGENCIA", "2")).run()
+    # Número del reporte, y la guía del otro PDV no se arrastra.
+    assert _campo(app, "Número de PDV").value == "2"
+    assert not _campo(app, "Número de guía").value
+
+    _campo(app, "Número de PDV").set_value("7654321")
+    _campo(app, "Ejecutivo").set_value("OTRO EJECUTIVO").run()
+    app.button(key="generar_acuse_faltantes").click().run()
+    assert not app.exception and not app.error
+    (nombre, pdf), = app.session_state["resultado_acuse_faltantes"]["archivos"]
+    assert nombre.startswith("ACUSE_OTRAAGENCIA_")
+    with pdfplumber.open(io.BytesIO(pdf)) as doc:
+        texto = doc.pages[0].extract_text()
+    assert all(t in texto for t in ("OTRA AGENCIA", "7654321", "OTRO EJECUTIVO", "AJENO PDV"))
+    assert "UNO PRUEBA" not in texto
