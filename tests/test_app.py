@@ -8,7 +8,7 @@ import pandas as pd
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from conftest import construir_bitacora
+from conftest import capturar_datos, construir_bitacora
 from herramientas import REGISTRO
 
 APP = str(Path(__file__).resolve().parent.parent / "streamlit_app.py")
@@ -70,6 +70,12 @@ def test_genera_un_reporte_desde_la_app(app):
     _subir(app, "resumen_mensual",
            ("Bitacora.xlsx", _excel({"OCTUBRE 2026": construir_bitacora()}), XLSX))
 
+    # Sin PDV ni implant no se puede generar, y vienen vacíos.
+    assert not app.text_input(key="pdv_resumen_mensual").value
+    assert not app.text_input(key="analista_resumen_mensual").value
+    assert app.button(key="generar_resumen_mensual").disabled
+    assert any("Nombre del PDV e Implant" in c.value for c in app.caption)
+    capturar_datos(app, "resumen_mensual")
     app.button(key="generar_resumen_mensual").click().run()
 
     assert not app.exception, app.exception
@@ -124,8 +130,8 @@ def test_cada_herramienta_muestra_los_campos_que_declara(app, herramienta):
     def hay_texto(etiqueta):
         return any(t.label == etiqueta for t in app.text_input)
 
-    assert hay_texto("Nombre del PDV") == herramienta.pide_pdv_e_implant
-    assert hay_texto("Implant") == herramienta.pide_pdv_e_implant
+    assert hay_texto("Nombre del PDV *") == herramienta.pide_pdv_e_implant
+    assert hay_texto("Implant *") == herramienta.pide_pdv_e_implant
     assert any("fecha de corte" in t.label for t in app.toggle) == herramienta.pide_fecha_corte
     areas = {a.label for a in app.text_area}
     assert any(m.label == "Vendedores" for m in app.multiselect) == herramienta.pide_vendedores
@@ -137,3 +143,10 @@ def test_cada_herramienta_muestra_los_campos_que_declara(app, herramienta):
     # El menú usa el icono y el nombre corto declarados.
     opciones_menu = app.radio(key="herramienta_activa").options
     assert any(herramienta.icono in o and (herramienta.nombre_corto or "") in o for o in opciones_menu)
+
+
+@pytest.mark.parametrize("herramienta", [h for h in REGISTRO if h.pide_pdv_e_implant], ids=lambda h: h.id)
+def test_ningun_reporte_sale_sin_pdv_o_implant(herramienta, tmp_path):
+    for datos in ({}, {"nombre_pdv": "MG Prueba"}, {"nombre_pdv": "  ", "nombre_analista": "Alguien"}):
+        with pytest.raises(ValueError, match="Falta el"):
+            herramienta.ejecutar([], carpeta_salida=str(tmp_path), **datos)

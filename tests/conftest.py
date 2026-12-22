@@ -16,6 +16,8 @@ import pandas as pd
 import pytest
 
 VENDEDORES = ["Ana Ruiz", "Luis Mora", "Sofia Paz", "Diego Lara"]
+# PDV e implant son obligatorios en todos los reportes de la bitácora.
+DATOS = {"nombre_pdv": "MG Prueba", "nombre_analista": "Implant de Prueba"}
 MODELOS = ["MG 5", "MG ZS", "MG HS"]
 
 # Los 14 estatus del catálogo, escritos como podrían venir del Excel real
@@ -80,3 +82,9 @@ def bitacora_clasica_excel(tmp_path):
         n=40,
     ).to_excel(ruta, index=False)
     return str(ruta)
+
+
+def capturar_datos(at, identificador):
+    """Llena en la app los campos obligatorios de un reporte."""
+    at.text_input(key=f"pdv_{identificador}").set_value(DATOS["nombre_pdv"])
+    at.text_input(key=f"analista_{identificador}").set_value(DATOS["nombre_analista"]).run()

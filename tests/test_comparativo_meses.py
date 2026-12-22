@@ -7,7 +7,7 @@ si solo se hubiera subido uno.
 
 import pytest
 
-from conftest import construir_bitacora
+from conftest import DATOS, construir_bitacora
 from herramientas import nombres_archivo
 from herramientas.ejecucion import ejecutar_aislado
 from herramientas.herramienta_comparativo_mensual import HERRAMIENTA as COMPARATIVO
@@ -26,7 +26,7 @@ def test_dos_archivos_del_mismo_mes_se_detienen_con_aviso(tmp_path):
         _excel(tmp_path, "2_Cierre_Oct.xlsx", "OCTUBRE 2026", 3),
     ]
     with pytest.raises(ValueError) as error:
-        ejecutar_aislado(COMPARATIVO, rutas, str(tmp_path / "salida"))
+        ejecutar_aislado(COMPARATIVO, rutas, str(tmp_path / "salida"), **DATOS)
 
     mensaje = str(error.value)
     assert "Septiembre 2026 (Avance_Sep.xlsx, Cierre_Sep.xlsx)" in mensaje
@@ -41,7 +41,7 @@ def test_etiquetas_distintas_permiten_el_mismo_archivo_dos_veces(tmp_path):
         _excel(tmp_path, "0_a.xlsx", "SEPTIEMBRE 2026", 1),
         _excel(tmp_path, "1_b.xlsx", "SEPTIEMBRE 2026", 2),
     ]
-    archivos, _log = ejecutar_aislado(COMPARATIVO, rutas, str(tmp_path / "salida"),
+    archivos, _log = ejecutar_aislado(COMPARATIVO, rutas, str(tmp_path / "salida"), **DATOS,
                                       nombres_meses=["AGOSTO 2026", "SEPTIEMBRE 2026"])
     assert any(r.endswith(".pdf") for r in archivos)
 

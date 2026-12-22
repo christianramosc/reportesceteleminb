@@ -18,7 +18,7 @@ import pdfplumber
 import pytest
 from reportlab.lib.styles import ParagraphStyle
 
-from conftest import construir_bitacora
+from conftest import DATOS, construir_bitacora
 from herramientas import REGISTRO, pdf_util
 from herramientas import comparativo_mensual_original as comp
 from herramientas import reporte_base as base
@@ -42,7 +42,7 @@ def _ejecutar(identificador, ruta, destino):
     entradas = [ruta, ruta] if comparativo else [ruta]
     opciones = {"nombres_meses": ["SEPTIEMBRE 2026", "OCTUBRE 2026"]} if comparativo else {}
     with contextlib.redirect_stdout(io.StringIO()):
-        return herramienta.ejecutar(entradas, carpeta_salida=str(destino), **opciones)
+        return herramienta.ejecutar(entradas, carpeta_salida=str(destino), **{**DATOS, **opciones})
 
 
 def _leer(ruta_pdf):
@@ -182,8 +182,8 @@ def test_metadatos_del_pdf(generados):
     """Vacíos, el lector de PDF mostraba "untitled" y "anonymous"."""
     for identificador in REPORTES:
         meta = generados[identificador][1]
-        assert "MG Colima PYD" in meta.get("Title", ""), identificador
-        assert meta.get("Author") == "Christian Ramos", identificador
+        assert DATOS["nombre_pdv"] in meta.get("Title", ""), identificador
+        assert meta.get("Author") == DATOS["nombre_analista"], identificador
         assert "Bitácora" in meta.get("Subject", ""), identificador
 
 

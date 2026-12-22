@@ -11,6 +11,7 @@ import os
 
 import pytest
 
+from conftest import DATOS
 from herramientas import REGISTRO
 from herramientas import reporte_base as base
 
@@ -33,7 +34,7 @@ def _ejecutar(identificador, bitacora, destino):
     entradas = [bitacora, bitacora] if identificador == "comparativo_mensual" else [bitacora]
     opciones = {"nombres_meses": ["MES A", "MES B"]} if identificador == "comparativo_mensual" else {}
     with contextlib.redirect_stdout(io.StringIO()):
-        return herramienta.ejecutar(entradas, carpeta_salida=destino, **opciones)
+        return herramienta.ejecutar(entradas, carpeta_salida=destino, **{**DATOS, **opciones})
 
 
 @pytest.mark.parametrize("identificador", IDS_REPORTES)

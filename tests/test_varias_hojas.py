@@ -9,7 +9,7 @@ como el comparativo.
 import pandas as pd
 import pytest
 
-from conftest import construir_bitacora
+from conftest import DATOS, construir_bitacora
 from herramientas import REGISTRO
 from herramientas.ejecucion import ejecutar_aislado
 
@@ -27,7 +27,7 @@ def bitacora_dos_hojas(tmp_path):
                          ["avance_preliminar", "resumen_mensual", "resumen_vendedor"])
 def test_excel_con_dos_hojas_usa_la_primera(identificador, bitacora_dos_hojas, tmp_path):
     herramienta = next(h for h in REGISTRO if h.id == identificador)
-    rutas, log = ejecutar_aislado(herramienta, [bitacora_dos_hojas], str(tmp_path / "salida"))
+    rutas, log = ejecutar_aislado(herramienta, [bitacora_dos_hojas], str(tmp_path / "salida"), **DATOS)
 
     assert rutas, "no se generó ningún archivo"
     assert "Se usa la primera: 'OCTUBRE 2026'" in log

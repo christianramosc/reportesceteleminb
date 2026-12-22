@@ -21,6 +21,7 @@ import pandas as pd
 import pytest
 
 import pdfs_bitacora as P
+from conftest import DATOS
 from herramientas import bitacora_zip as bz
 from herramientas.ejecucion import ejecutar_aislado
 from herramientas.herramienta_relacion_zip import HERRAMIENTA as RELACION
@@ -324,6 +325,6 @@ def test_zip_sin_carpetas_de_estatus_avisa(tmp_path):
 def test_el_excel_alimenta_los_demas_reportes(tmp_path):
     """El flujo completo: ZIP -> Excel de la bitácora -> Resumen mensual."""
     excel, _log = _generar(_zip_del_mes(tmp_path), tmp_path)
-    archivos, _ = ejecutar_aislado(RESUMEN, [excel], str(tmp_path / "reporte"))
+    archivos, _ = ejecutar_aislado(RESUMEN, [excel], str(tmp_path / "reporte"), **DATOS)
     assert any(a.endswith(".pdf") for a in archivos)
     assert all(os.path.getsize(a) > 5_000 for a in archivos)
