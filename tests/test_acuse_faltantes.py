@@ -37,7 +37,7 @@ FINANCIADOS = [
     _financiado(101, "UNO PRUEBA*ANA"),                                            # nada recibido
     _financiado(102, "DOS PRUEBA*LUIS", BC=1, ID=1, Comentarios="DHL 123"),        # buró ya recibido
     _financiado(103, "TRES PRUEBA*EVA", BC=1, ID=1, **{**dict.fromkeys(CONTRATO, 1), "Factura": 0}),
-    _financiado(900, "AJENO*PDV", agencia="OTRA AGENCIA", pdv=2),
+    _financiado(900, "AJENO*PDV", agencia="MG OTRA", pdv=2),
 ]
 NO_FINANCIADOS = [
     _fila(201, "CUATRO PRUEBA*JOSE"),
@@ -247,7 +247,7 @@ def test_archivo_equivocado_no_deja_generar(app):
 
 
 def test_pdv_sin_faltantes_esta_semana(app):
-    fin, no = (t.assign(Agencia="OTRA AGENCIA") for t in _tablas())
+    fin, no = (t.assign(Agencia="MG OTRA") for t in _tablas())
     _subir(app, "acuse_faltantes", ("r.xlsx", _libro({"Financiados": fin, "No Financiados": no}),
                                     "application/octet-stream"))
     assert any("no aparece en este reporte" in i.value for i in app.info)
@@ -257,7 +257,7 @@ def test_pdv_sin_faltantes_esta_semana(app):
 def test_acuse_de_otro_pdv_con_numero_y_ejecutivo_corregidos(app):
     _subir(app, "acuse_faltantes", ("semana.zip", _version("normal"), "application/zip"))
     _campo(app, "Número de guía").set_value("555").run()
-    app.selectbox(key="captura_acuse_faltantes_pdv").set_value(("OTRA AGENCIA", "2")).run()
+    app.selectbox(key="captura_acuse_faltantes_pdv").set_value(("MG OTRA", "2")).run()
     # Número del reporte, y la guía del otro PDV no se arrastra.
     assert _campo(app, "Número de PDV").value == "2"
     assert not _campo(app, "Número de guía").value
@@ -267,8 +267,24 @@ def test_acuse_de_otro_pdv_con_numero_y_ejecutivo_corregidos(app):
     app.button(key="generar_acuse_faltantes").click().run()
     assert not app.exception and not app.error
     (nombre, pdf), = app.session_state["resultado_acuse_faltantes"]["archivos"]
-    assert nombre.startswith("ACUSE_OTRAAGENCIA_")
+    assert nombre.startswith("ACUSE_MGOTRA_")
     with pdfplumber.open(io.BytesIO(pdf)) as doc:
         texto = doc.pages[0].extract_text()
-    assert all(t in texto for t in ("OTRA AGENCIA", "7654321", "OTRO EJECUTIVO", "AJENO PDV"))
+    assert all(t in texto for t in ("MG OTRA", "7654321", "OTRO EJECUTIVO", "AJENO PDV"))
     assert "UNO PRUEBA" not in texto
+
+
+def test_solo_se_ofrecen_los_pdv_de_mg(app):
+    fin, no = _tablas()
+    otras = pd.DataFrame([_fila(301, "X*Y", "KIA COLIMAN", 3), _fila(302, "X*Z", "MGX MOTORS", 4)])
+    libro = _libro({"Financiados": fin, "No Financiados": pd.concat([no, otras])})
+    _subir(app, "acuse_faltantes", ("r.xlsx", libro, "application/octet-stream"))
+    assert app.selectbox(key="captura_acuse_faltantes_pdv").options == [f"{ACUSE_PDV} · {PDV}", "MG OTRA · 2"]
+
+
+def test_reporte_sin_pdv_de_mg(app):
+    fin, no = (t.assign(Agencia="KIA COLIMAN") for t in _tablas())
+    _subir(app, "acuse_faltantes", ("r.xlsx", _libro({"Financiados": fin, "No Financiados": no}),
+                                    "application/octet-stream"))
+    assert any("ningún PDV de MG" in w.value for w in app.warning)
+    assert app.button(key="generar_acuse_faltantes").disabled
