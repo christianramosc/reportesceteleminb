@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Guía de uso · Acuse de reporte faltantes</title>
+<style>
+@page { size: 11in 8.5in; margin: 0; }
+* { box-sizing: border-box; }
+:root {
+  --navy: #191970; --rojo: #E4002B; --texto: #1F2430; --suave: #5B6170; --tenue: #8A90A0;
+  --linea: #E3E5EC; --fondo: #F6F7FA;
+  --c1: #191970; --c2: #2F6F8F; --c3: #5B4FC4; --c4: #E4002B; --c5: #15803D; --c6: #B7791F;
+}
+html, body { margin: 0; padding: 0; }
+body { font-family: Inter, "DejaVu Sans", sans-serif; color: var(--texto); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.pagina { width: 11in; height: 8.5in; position: relative; overflow: hidden; background: #FFFFFF; page-break-after: always; }
+.pagina:last-child { page-break-after: auto; }
+
+/* Encabezado */
+.encabezado { position: absolute; left: 0; right: 0; top: 0; height: 74px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linea); }
+.marca { display: flex; align-items: center; gap: 12px; }
+.marca-sello { width: 38px; height: 38px; border-radius: 9px; background: var(--navy); display: grid; place-items: center; }
+.marca-sup { font-size: 9.5px; font-weight: 600; letter-spacing: .12em; color: var(--rojo); }
+.marca-titulo { font-size: 19px; font-weight: 700; letter-spacing: -.01em; color: var(--navy); }
+.encabezado-der { text-align: right; font-size: 10px; color: var(--suave); line-height: 1.45; }
+.encabezado-der b { color: var(--texto); }
+.pie { position: absolute; left: 28px; right: 28px; bottom: 14px; display: flex; justify-content: space-between; font-size: 8.5px; color: var(--tenue); }
+
+/* Mapa mental */
+.conectores { position: absolute; left: 0; top: 0; width: 1056px; height: 816px; }
+.centro { position: absolute; left: 418px; top: 338px; width: 220px; height: 196px; border-radius: 22px; background: var(--navy); color: #fff; padding: 20px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; box-shadow: 0 10px 28px rgba(25,25,112,.25); }
+.centro-icono { width: 54px; height: 54px; border-radius: 14px; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+.centro-titulo { font-size: 17px; font-weight: 700; line-height: 1.15; }
+.centro-sub { font-size: 10.5px; line-height: 1.4; color: #D6D9F2; }
+.centro-flujo { margin-top: 2px; display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; }
+.centro-flujo span.pill { padding: 3px 8px; border-radius: 999px; background: #fff; color: var(--navy); }
+.lado { position: absolute; top: 84px; font-size: 9px; font-weight: 700; letter-spacing: .14em; color: var(--tenue); }
+
+.rama { position: absolute; width: 344px; height: 218px; border-radius: 16px; background: #fff; border: 1.5px solid var(--linea); padding: 13px 15px 12px; display: flex; flex-direction: column; gap: 7px; }
+.rama-cab { display: flex; align-items: center; gap: 9px; }
+.num { flex: none; width: 26px; height: 26px; border-radius: 8px; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 800; }
+.rama-titulo { font-size: 14.5px; font-weight: 700; letter-spacing: -.01em; }
+.rama-icono { margin-left: auto; opacity: .9; }
+ul.puntos { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; }
+ul.puntos li { position: relative; padding-left: 13px; font-size: 10.2px; line-height: 1.38; color: var(--texto); }
+ul.puntos li::before { content: ""; position: absolute; left: 2px; top: 5.5px; width: 5px; height: 5px; border-radius: 99px; background: var(--color); }
+ul.puntos li b { font-weight: 700; }
+.ilustra { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 7px; font-size: 9.5px; font-weight: 600; background: var(--fondo); border: 1px solid var(--linea); white-space: nowrap; }
+.chip.oscuro { background: var(--color); color: #fff; border-color: var(--color); }
+.flecha { color: var(--tenue); font-size: 12px; font-weight: 700; }
+code, .mono { font-family: "DejaVu Sans Mono", monospace; font-size: 9.2px; }
+
+
+/* Esta guía se lee dentro de la app: letra más grande que la del ZIP */
+.rama { gap: 9px; padding: 14px 16px; }
+.rama-titulo { font-size: 17px; }
+ul.puntos { gap: 6px; }
+ul.puntos li { font-size: 13px; line-height: 1.36; padding-left: 14px; }
+ul.puntos li::before { top: 7px; }
+.chip { font-size: 12px; padding: 4px 9px; }
+.lado { font-size: 11px; }
+.encabezado-der { font-size: 13px; }
+.marca-sup { font-size: 11px; }
+.pie { font-size: 10px; }
+.centro-titulo { font-size: 20px; }
+.centro-sub { font-size: 12.5px; }
+.centro-icono { flex: none; }
+.cuerpo { position: absolute; left: 28px; right: 28px; top: 90px; bottom: 38px; }
+.titulo-sec { display: flex; align-items: center; gap: 9px; font-size: 16px; font-weight: 700; color: var(--navy); margin: 0 0 9px; }
+.caja { border: 1.5px solid var(--linea); border-radius: 14px; padding: 13px 15px; background: #fff; }
+.pantalla { position: relative; border: 1px solid #CDD1DC; border-radius: 10px; }
+.pantalla img { display: block; width: 100%; border-radius: 10px; }
+.marca-n { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 99px; background: var(--rojo); color: #fff; font-size: 13px; font-weight: 800; flex: none; }
+.pantalla .marca-n { position: absolute; transform: translate(-50%, -50%); box-shadow: 0 0 0 3px #fff, 0 2px 8px rgba(0,0,0,.3); }
+.nota-n { display: flex; gap: 9px; font-size: 13px; line-height: 1.36; margin-top: 8px; }
+.nodo { position: absolute; border-radius: 12px; padding: 10px 14px; font-size: 13px; line-height: 1.36; border: 1.5px solid var(--linea); background: #fff; }
+.nodo b.t { display: block; font-size: 15px; margin-bottom: 2px; }
+.pregunta { background: #FFF8E6; border-color: #F0DDB8; text-align: center; }
+.lleno { color: #fff; border: none; text-align: center; }
+.resp { position: absolute; background: #fff; padding: 1px 7px; font-size: 12.5px; font-weight: 700; color: var(--suave); }
+.codigos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px 14px; font-size: 12.5px; }
+.codigos div { display: flex; gap: 5px; white-space: nowrap; }
+.codigos b { flex: none; width: 50px; color: var(--navy); }
+.fila-problema { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; padding: 8.5px 0; border-top: 1px solid var(--linea); font-size: 13px; line-height: 1.36; }
+.fila-problema b { font-weight: 650; }
+.fila-problema span { color: #434957; }
+.check { display: flex; gap: 9px; font-size: 13px; line-height: 1.36; margin-bottom: 7px; }
+.check i { flex: none; width: 15px; height: 15px; border-radius: 4px; border: 1.7px solid var(--navy); margin-top: 1px; }
+</style>
+</head>
+<body>
+<section class="pagina"><div class="encabezado"><div class="marca"><div class="marca-sello"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
+<div><div class="marca-sup">GUÍA DE USO · REPORTES Y HERRAMIENTAS</div><div class="marca-titulo">Acuse de reporte faltantes: del correo a la valija</div></div></div><div class="encabezado-der"><b>Mapa rápido</b> · sigue los números del 1 al 6</div></div>
+<div class="lado" style="left: 24px;">PREPARA</div><div class="lado" style="right: 24px;">TERMINA</div>
+  <svg class="conectores" viewBox="0 0 1056 816" aria-hidden="true">
+    <g fill="none" stroke-width="2.5" stroke-linecap="round">
+      <path d="M418 410 C 390 410, 395 213, 368 213" stroke="#191970"/>
+      <path d="M418 436 C 395 436, 395 445, 368 445" stroke="#2F6F8F"/>
+      <path d="M418 462 C 390 462, 395 677, 368 677" stroke="#5B4FC4"/>
+      <path d="M638 410 C 666 410, 661 213, 688 213" stroke="#E4002B"/>
+      <path d="M638 436 C 661 436, 661 445, 688 445" stroke="#15803D"/>
+      <path d="M638 462 C 666 462, 661 677, 688 677" stroke="#B7791F"/>
+    </g>
+    <g>
+      <circle cx="418" cy="410" r="4" fill="#191970"/><circle cx="418" cy="436" r="4" fill="#2F6F8F"/><circle cx="418" cy="462" r="4" fill="#5B4FC4"/>
+      <circle cx="638" cy="410" r="4" fill="#E4002B"/><circle cx="638" cy="436" r="4" fill="#15803D"/><circle cx="638" cy="462" r="4" fill="#B7791F"/>
+    </g>
+  </svg>
+
+<div class="centro"><div class="centro-icono"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><div class="centro-titulo">Acuse de reporte faltantes</div>
+<div class="centro-sub">El reporte ya dice qué falta: tú solo revisas</div><div class="centro-flujo"><span class="pill">ZIP</span><span>→</span><span class="pill">PDF + Excel</span></div></div>
+
+  <div class="rama" style="left: 24px; top: 104px; --color: #191970; border-color: #C9CBE8;">
+    <div class="rama-cab"><span class="num" style="background: #191970;">1</span><span class="rama-titulo" style="color: #191970;">Sube el reporte</span><span class="rama-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#191970" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg></span></div>
+    <div class="ilustra"><span class="chip">ZIP del correo</span><span class="flecha">→</span><span class="chip oscuro">Subir</span></div>
+    <ul class="puntos"><li>Sube el <b>ZIP tal como te llega</b>, sin descomprimir. También acepta el Excel.</li><li>No importa si cambian las hojas o el orden de las columnas.</li><li>Verifica la fecha en <b>«reporte del…»</b>.</li></ul>
+  </div>
+  <div class="rama" style="left: 24px; top: 336px; --color: #2F6F8F; border-color: #C3DAE4;">
+    <div class="rama-cab"><span class="num" style="background: #2F6F8F;">2</span><span class="rama-titulo" style="color: #2F6F8F;">Elige el PDV</span><span class="rama-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F6F8F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v10h16V10"/><path d="M3 10l2-6h14l2 6z"/><path d="M10 20v-5h4v5"/></svg></span></div>
+    <div class="ilustra"><span class="chip">MG…</span><span class="flecha">→</span><span class="chip oscuro">lista filtrada</span></div>
+    <ul class="puntos"><li>Escribe parte del nombre para buscarlo.</li><li>Solo aparecen PDV de <b>MG con faltantes</b>.</li><li><b>Un acuse por PDV:</b> para otro, cambia el selector; no vuelvas a subir el archivo.</li></ul>
+  </div>
+  <div class="rama" style="left: 24px; top: 568px; --color: #5B4FC4; border-color: #D6D2F1;">
+    <div class="rama-cab"><span class="num" style="background: #5B4FC4;">3</span><span class="rama-titulo" style="color: #5B4FC4;">Revisa la lista</span><span class="rama-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5B4FC4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l1.5 1.5L8 5M4 13l1.5 1.5L8 12M4 20l1.5 1.5L8 19M12 6.5h8M12 13.5h8M12 20h8"/></svg></span></div>
+    <div class="ilustra"><span class="chip">☑ se envía</span><span class="chip oscuro">☐ no se envía</span></div>
+    <ul class="puntos"><li>La lista <b>ya viene armada</b> con lo que falta.</li><li><b>Desmarca</b> lo que ya enviaste o no tienes.</li><li>¿Falta un folio? Usa <b>Agregar folios que no vienen en el reporte</b>.</li></ul>
+  </div>
+  <div class="rama" style="left: 688px; top: 104px; --color: #E4002B; border-color: #F5C2CC;">
+    <div class="rama-cab"><span class="num" style="background: #E4002B;">4</span><span class="rama-titulo" style="color: #E4002B;">Captura los datos</span><span class="rama-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E4002B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></span></div>
+    <div class="ilustra"><span class="chip">Facturas</span><span class="chip">Guía</span><span class="chip oscuro">Firma *</span></div>
+    <ul class="puntos"><li><b>Factura:</b> basta el número; 467 se vuelve CFN000000467.</li><li><b>Ejecutivo</b> y <b>Nombre en la firma</b> son obligatorios.</li><li>Corrige el número de PDV si viene mal.</li></ul>
+  </div>
+  <div class="rama" style="left: 688px; top: 336px; --color: #15803D; border-color: #BFE3CB;">
+    <div class="rama-cab"><span class="num" style="background: #15803D;">5</span><span class="rama-titulo" style="color: #15803D;">Genera y descarga</span><span class="rama-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 18v2h16v-2"/></svg></span></div>
+    <div class="ilustra"><span class="chip">PDF</span><span class="flecha">+</span><span class="chip oscuro">Excel editable</span></div>
+    <ul class="puntos"><li>Presiona <b>Generar acuse</b>.</li><li>El <b>PDF</b> es para imprimir; el <b>Excel</b>, para corregir e imprimir.</li><li>Si cambias un dato, <b>genera de nuevo</b>: la descarga anterior desaparece.</li></ul>
+  </div>
+  <div class="rama" style="left: 688px; top: 568px; --color: #B7791F; border-color: #F0DDB8;">
+    <div class="rama-cab"><span class="num" style="background: #B7791F;">6</span><span class="rama-titulo" style="color: #8A5A12;">Imprime y entrega</span><span class="rama-icono"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#B7791F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8V3h10v5"/><rect x="3" y="8" width="18" height="9" rx="2"/><path d="M7 14h10v7H7z"/></svg></span></div>
+    <div class="ilustra"><span class="chip">Valija</span><span class="flecha">o</span><span class="chip oscuro">Ventanilla</span></div>
+    <ul class="puntos"><li>Imprime en <b>carta vertical</b>.</li><li><b>Valija:</b> mete el acuse con los documentos.</li><li><b>Ventanilla:</b> lleva <b>2 tantos</b>; uno se queda en GD y el otro te lo sellan.</li></ul>
+  </div>
+<div class="pie"><span>Acuse de reporte faltantes · Los clientes, folios y números de esta guía son inventados.</span><span>1 / 4</span></div></section>
+
+<section class="pagina"><div class="encabezado"><div class="marca"><div class="marca-sello"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+<div><div class="marca-sup">GUÍA DE USO · EN PANTALLA</div><div class="marca-titulo">Así se ve en la app</div></div></div><div class="encabezado-der"><b>Busca cada número rojo</b> en la imagen</div></div>
+<div class="cuerpo" style="display:grid; grid-template-columns:1fr 1fr; gap:18px;">
+<div><div class="titulo-sec">Revisa lo que vas a enviar</div>
+<div class="pantalla"><img src="acuse_pantalla_lista.png"><span class="marca-n" style="left:50%; top:17%;">1</span><span class="marca-n" style="left:1%; top:52%;">2</span><span class="marca-n" style="left:46%; top:82%;">3</span><span class="marca-n" style="left:71%; top:101%;">4</span><span class="marca-n" style="left:89%; top:52%;">5</span></div>
+<div class="nota-n"><span class="marca-n">1</span><span><b>PDV.</b> Al elegirlo, la lista muestra solo sus folios.</span></div>
+<div class="nota-n"><span class="marca-n">2</span><span><b>Enviar.</b> Quita la palomita a lo que no va en este acuse.</span></div>
+<div class="nota-n"><span class="marca-n">3</span><span><b>Se envía.</b> Lo que la app propone para cada folio (ver lámina 3).</span></div>
+<div class="nota-n"><span class="marca-n">4</span><span><b>Días.</b> Antigüedad. Con más de 60, el PDV corre riesgo de bloqueo.</span></div>
+<div class="nota-n"><span class="marca-n">5</span><span><b>Nota del reporte.</b> Lo que GD escribió sobre ese folio. Léela antes de enviar.</span></div>
+<div style="margin-top:12px; padding:11px 13px; border-radius:10px; background:#EEF0FA; border:1px solid #D5D9F0; font-size:13px; line-height:1.4;"><b style="color:var(--navy);">¿Van otros documentos?</b> Desliza la tabla a la derecha: en <b>Original</b> y <b>Copia</b> agregas o quitas los que quieras. En <b>Comentario</b> puedes escribir uno propio; vacío usa el de siempre.</div>
+</div>
+<div><div class="titulo-sec">Captura los datos</div>
+<div class="pantalla"><img src="acuse_pantalla_datos.png"><span class="marca-n" style="left:29%; top:21%;">6</span><span class="marca-n" style="left:60%; top:32.5%;">7</span><span class="marca-n" style="left:86%; top:57.5%;">8</span><span class="marca-n" style="left:40%; top:92%;">9</span></div>
+<div class="nota-n"><span class="marca-n">6</span><span><b>Factura.</b> Un campo por cada expediente que la lleva.</span></div>
+<div class="nota-n"><span class="marca-n">7</span><span><b>Agregar folios</b> que no vienen en el reporte: folio, cliente y qué se envía.</span></div>
+<div class="nota-n"><span class="marca-n">8</span><span><b>Guía.</b> Puede quedar vacía. Cada PDV tiene la suya.</span></div>
+<div class="nota-n"><span class="marca-n">9</span><span><b>Los campos con *</b> son obligatorios: sin ellos el botón no se activa.</span></div>
+<div class="titulo-sec" style="margin:14px 0 8px;">Descarga</div>
+<div class="pantalla" style="height:150px; overflow:hidden;"><img src="acuse_pantalla_descargas.png" style="margin-top:-41px;"></div>
+</div></div><div class="pie"><span>Acuse de reporte faltantes · Los clientes, folios y números de esta guía son inventados.</span><span>2 / 4</span></div></section>
+
+<section class="pagina"><div class="encabezado"><div class="marca"><div class="marca-sello"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M6 8.5c0 4 6 3 6 7M18 8.5c0 4-6 3-6 7"/></svg></div>
+<div><div class="marca-sup">GUÍA DE USO · DIAGRAMA</div><div class="marca-titulo">¿Qué propone enviar la app?</div></div></div><div class="encabezado-der">Sigue las flechas según el folio</div></div>
+<div class="cuerpo">
+<svg style="position:absolute; left:0; top:0;" width="1000" height="470" fill="none" stroke="#8A90A0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8A90A0" stroke="none"/></marker></defs>
+<g marker-end="url(#f)"><path d="M500 48V70H160V96"/><path d="M500 48V70H665V96"/><path d="M160 148V292"/><path d="M665 148V176"/>
+<path d="M605 236V262H470V292"/><path d="M665 236V292"/><path d="M785 122H870V292"/></g></svg>
+<div class="nodo lleno" style="left:390px; top:0px; width:220px; height:48px; display:flex; flex-direction:column; justify-content:center; background:var(--navy);"><div><b class="t" style="margin:0;">Folio FALTANTE</b></div></div>
+<div class="nodo " style="left:40px; top:96px; width:240px; height:52px; display:flex; flex-direction:column; justify-content:center; border-color:#2F6F8F; color:#2F6F8F; text-align:center;"><div><b class="t" style="margin:0;">No financiado</b></div></div>
+<div class="nodo " style="left:545px; top:96px; width:240px; height:52px; display:flex; flex-direction:column; justify-content:center; border-color:#5B4FC4; color:#5B4FC4; text-align:center;"><div><b class="t" style="margin:0;">Financiado</b></div></div>
+<div class="nodo pregunta" style="left:530px; top:176px; width:270px; height:60px; display:flex; flex-direction:column; justify-content:center; "><div><b>¿Cuántos documentos del contrato ya recibió GD?</b></div></div>
+<span class="resp" style="left:500px; top:252px;">Ninguno</span><span class="resp" style="left:636px; top:252px;">Algunos</span><span class="resp" style="left:812px; top:196px;">¿Falta buró o ID?</span>
+<div class="nodo " style="left:20px; top:292px; width:280px; height:150px; display:flex; flex-direction:column; justify-content:center; border-color:#2F6F8F; background:#F1F7FA;"><div><b class="t" style="color:#2F6F8F;">Buró de crédito</b><b>Buró</b> en original (X) e <b>identificación</b> en copia (C).<br>Si GD ya recibió uno de los dos, solo va el otro.</div></div>
+<div class="nodo " style="left:370px; top:292px; width:195px; height:150px; display:flex; flex-direction:column; justify-content:center; border-color:#15803D; background:#F0F9F3;"><div><b class="t" style="color:#15803D;">Expediente completo</b>Los <b>13 documentos</b> marcados abajo, en original. Lleva factura.</div></div>
+<div class="nodo " style="left:580px; top:292px; width:180px; height:150px; display:flex; flex-direction:column; justify-content:center; border-color:#B7791F; background:#FFFAEF;"><div><b class="t" style="color:#8A5A12;">Solo lo que falta</b>Nada más los documentos que siguen pendientes.</div></div>
+<div class="nodo " style="left:775px; top:292px; width:205px; height:150px; display:flex; flex-direction:column; justify-content:center; border-color:#2F6F8F; background:#F1F7FA;"><div><b class="t" style="color:#2F6F8F;">+ Renglón de buró</b>El folio sale <b>dos veces</b>: su buró y su expediente. Es correcto.</div></div>
+<div class="caja" style="position:absolute; left:0; right:0; top:462px;">
+<div class="titulo-sec">Qué significa cada código <span style="font-size:13px; font-weight:500; color:var(--suave);">· <span style="color:#15803D; font-weight:700;">●</span> va en el expediente completo</span></div>
+<div class="codigos"><div data-codigo="SOL"><span style="color:#15803D;">●</span> <b>SOL</b>Solicitud de Crédito</div><div data-codigo="BDC"><span style="color:#15803D;">●</span> <b>BDC</b>Aut. Consulta de BDC</div><div data-codigo="ID"><span style="color:transparent;">●</span> <b>ID</b>Identificación</div><div data-codigo="DOM"><span style="color:transparent;">●</span> <b>DOM</b>Comp. Domicilio</div><div data-codigo="CAR"><span style="color:#15803D;">●</span> <b>CAR</b>Caratula de Contrato</div><div data-codigo="HC"><span style="color:#15803D;">●</span> <b>HC</b>H. de Características</div><div data-codigo="FAC"><span style="color:#15803D;">●</span> <b>FAC</b>Factura</div><div data-codigo="PAG"><span style="color:#15803D;">●</span> <b>PAG</b>Pagaré</div><div data-codigo="DOMI"><span style="color:#15803D;">●</span> <b>DOMI</b>Domiciliación</div><div data-codigo="CLA"><span style="color:#15803D;">●</span> <b>CLA</b>Clausulado</div><div data-codigo="DISP"><span style="color:#15803D;">●</span> <b>DISP</b>Disposiciones Legales</div><div data-codigo="AMORT"><span style="color:#15803D;">●</span> <b>AMORT</b>Tabla de Amortización</div><div data-codigo="SEG"><span style="color:#15803D;">●</span> <b>SEG</b>Seguro de Vida Cardif</div><div data-codigo="MSCQ"><span style="color:transparent;">●</span> <b>MSCQ</b>Formato MSCQ</div><div data-codigo="POL"><span style="color:#15803D;">●</span> <b>POL</b>Pólizas de Seguro</div><div data-codigo="CHK"><span style="color:#15803D;">●</span> <b>CHK</b>Checklist</div></div></div>
+<div style="position:absolute; left:0; right:0; bottom:0; display:flex; gap:12px; font-size:13px; line-height:1.4;">
+<div style="flex:1; padding:10px 13px; border-radius:10px; background:#FDECEF; border:1px solid #F5C2CC;"><b style="color:#B4001F;">Folios sin fecha (01/01/1900):</b> aparecen al final y sin marcar. Márcalos solo si de verdad los vas a enviar.</div>
+<div style="flex:1; padding:10px 13px; border-radius:10px; background:#EEF0FA; border:1px solid #D5D9F0;"><b style="color:var(--navy);">La app no sabe qué enviaste antes.</b> Si un folio sigue en el reporte pero ya va en camino, desmárcalo.</div></div>
+</div><div class="pie"><span>Acuse de reporte faltantes · Los clientes, folios y números de esta guía son inventados.</span><span>3 / 4</span></div></section>
+
+<section class="pagina"><div class="encabezado"><div class="marca"><div class="marca-sello"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg></div>
+<div><div class="marca-sup">GUÍA DE USO · SOLUCIONES</div><div class="marca-titulo">Si algo sale mal, y cómo queda el acuse</div></div></div><div class="encabezado-der"><b>Ayuda rápida</b> · para cuando tengas dudas</div></div>
+<div class="cuerpo" style="display:grid; grid-template-columns:1.35fr 1fr; gap:18px;">
+<div style="display:flex; flex-direction:column; gap:14px;"><div class="caja"><div class="titulo-sec">Problemas comunes</div><div class="fila-problema"><b>El botón «Generar acuse» está apagado</b><span>Falta el PDV, un campo con * o marcar al menos un renglón. El aviso en rojo te dice qué dato capturar.</span></div><div class="fila-problema"><b>No encuentro mi PDV en la lista</b><span>No tiene faltantes en ese reporte. Revisa que sea el de esta semana.</span></div><div class="fila-problema"><b>Un cliente no viene en el reporte</b><span>Agrégalo en «Agregar folios que no vienen en el reporte».</span></div><div class="fila-problema"><b>«Falta el número de factura de…»</b><span>Es un aviso: puedes generar el acuse, pero saldrá sin ese número.</span></div><div class="fila-problema"><b>«La hoja … no trae: …»</b><span>El reporte llegó sin esa columna. Revisa la lista con cuidado: lo que falta se toma como pendiente.</span></div><div class="fila-problema"><b>«No encontré las columnas Folio, Nombre y Agencia…»</b><span>Ese archivo no es el reporte de faltantes. Sube el ZIP del correo semanal.</span></div><div class="fila-problema"><b>Un nombre sale sin Ñ o mal escrito</b><span>Así viene en el reporte. Corrígelo con doble clic en la columna Cliente.</span></div><div class="fila-problema"><b>Desapareció la descarga</b><span>Cambiaste un dato. Presiona «Generar acuse» otra vez.</span></div></div>
+<div class="caja" style="flex:1;"><div class="titulo-sec">Antes de imprimir, revisa</div><div style="display:grid; grid-template-columns:1fr 1fr; column-gap:14px;">
+<div class="check"><i></i>Es el reporte de esta semana</div><div class="check"><i></i>El PDV y su número son correctos</div><div class="check"><i></i>Quité lo que ya había enviado</div><div class="check"><i></i>Cada expediente lleva su factura</div><div class="check"><i></i>La guía es la de este envío</div><div class="check"><i></i>Los papeles coinciden con la lista</div></div></div></div>
+<div><div class="titulo-sec">Así queda el acuse</div><div class="pantalla"><img src="acuse_pantalla_pdf.png"></div>
+<div style="margin-top:11px; font-size:13px; line-height:1.4;"><b>X</b> = original · <b>C</b> = copia. Las filas en blanco sirven para agregar folios a mano. En el <b>Excel</b>, los totales se actualizan solos si escribes «BURO DE CREDITO» o «EXPEDIENTE COMPLETO» en el comentario.</div></div>
+</div><div class="pie"><span>Acuse de reporte faltantes · Los clientes, folios y números de esta guía son inventados.</span><span>4 / 4</span></div></section>
+</body>
+</html>

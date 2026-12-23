@@ -7,8 +7,8 @@ comparativo_mensual, pide PDV..."), así que agregar una herramienta
 obligaba a tocar la app en varios lugares.
 """
 
-from dataclasses import dataclass
-from typing import Callable, List, Optional
+from dataclasses import dataclass, field
+from typing import Callable, List, Optional, Tuple
 
 
 @dataclass
@@ -66,6 +66,8 @@ class Herramienta:
     # desplegable con la imagen (guia_vista) y el botón para bajar el PDF.
     guia: Optional[str] = None          # PDF, ej. "guias/Guia_ZIP_Relacion_de_clientes.pdf"
     guia_vista: Optional[str] = None    # imagen de la primera página
+    # Si la guía tiene varias láminas, en vez de guia_vista: [(pestaña, imagen)].
+    guia_vistas: List[Tuple[str, str]] = field(default_factory=list)
     guia_titulo: str = "¿Cómo se usa?"
 
     @property
