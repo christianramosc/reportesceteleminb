@@ -272,7 +272,12 @@ def _leer_guia(ruta):
 # --- Guía de uso (si la herramienta trae una) ------------------------------
 if herramienta.guia:
     with st.expander(herramienta.guia_titulo, icon=":material/map:"):
-        if herramienta.guia_vista:
+        if herramienta.guia_vistas:
+            pestanas = st.tabs([titulo for titulo, _ in herramienta.guia_vistas])
+            for pestana, (_, ruta) in zip(pestanas, herramienta.guia_vistas):
+                pestana.image(_leer_guia(ruta), width="stretch")
+            st.caption("Para verla en grande, pasa el cursor sobre la imagen y usa el botón de ampliar.")
+        elif herramienta.guia_vista:
             st.image(_leer_guia(herramienta.guia_vista), width="stretch")
         st.download_button(
             "Descargar guía completa (PDF)",

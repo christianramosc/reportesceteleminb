@@ -39,4 +39,8 @@ HERRAMIENTA = Herramienta(
     icono=":material/outgoing_mail:",
     nombre_corto="Acuse de reporte faltantes",
     texto_generar="Generar acuse",
+    # Se regenera con: python -m scripts.guia_acuse
+    guia="guias/Guia_Acuse_de_reporte_faltantes.pdf",
+    guia_vistas=[("Mapa rápido", "guias/guia_acuse_1.png"), ("En pantalla", "guias/guia_acuse_2.png"),
+                 ("Qué se envía", "guias/guia_acuse_3.png"), ("Si algo sale mal", "guias/guia_acuse_4.png")],
 )
