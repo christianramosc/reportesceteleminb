@@ -208,6 +208,11 @@ def capturar(archivos, clave, al_cambiar):
     # de uno no se aplican por posición a los renglones del otro.
     clave_tabla = f"{clave}_{archivos[0].file_id}_{agencia}_{pdv}"
     renglones = _falt.expedientes_pendientes(reporte, agencia, pdv, _fechas.hoy())
+    otros = _falt.excluidos_por_estatus(reporte, agencia, pdv)
+    if otros:
+        detalle = ", ".join(f"{estatus} ({n})" for estatus, n in otros.items())
+        st.warning(f"{sum(otros.values())} folios de este PDV no están en la lista porque su estatus no es "
+                   f"FALTANTE: {detalle}. Si deberían ir, agrégalos a mano.", icon=":material/filter_alt:")
     elegidos = []
     if renglones:
         rezago = sum((r["dias"] or 0) > _falt.UMBRAL_REZAGO_DIAS for r in renglones)

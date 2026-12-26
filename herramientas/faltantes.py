@@ -131,6 +131,47 @@ def _encabezado(cruda):
     return mejor
 
 
+def _proporcion(columna, prueba):
+    """Qué parte de los valores no vacíos cumple la prueba (0 si no hay)."""
+    valores = columna.dropna()
+    return float(valores.map(prueba).mean()) if len(valores) else 0.0
+
+
+def _corregir_encabezado(datos, campos):
+    """(campos, columnas recorridas). El reporte del 24/12/2026 llegó sin los
+    títulos Tipo_Persona y Mes_Año pero con sus datos, así que todos los
+    encabezados siguientes quedaron sobre la columna equivocada.
+
+    Se nota en ESTATUS, la única columna que dice FALTANTE: si su encabezado no
+    está sobre esos valores, se recorren lo mismo él y los que le siguen
+    (documentos y comentarios), y también las fechas si así caen en fechas."""
+    muestra = datos.iloc[::max(1, len(datos) // 500)]
+    columna = {campo: j for j, campo in campos.items()}
+
+    def es_estatus(j):
+        return _proporcion(muestra.iloc[:, j], lambda v: "faltant" in _clave(v)) > 0.5
+
+    def es_fecha(j):
+        return _proporcion(muestra.iloc[:, j], lambda v: isinstance(v, datetime.datetime)) > 0.5
+
+    if "estatus" not in columna or es_estatus(columna["estatus"]):
+        return campos, 0
+    reales = [j for j in range(datos.shape[1]) if es_estatus(j)]
+    if len(reales) != 1:
+        return campos, 0
+    corrido = reales[0] - columna["estatus"]
+    corregidos = {}
+    for j, campo in campos.items():
+        nuevo = j + corrido
+        dentro = 0 <= nuevo < datos.shape[1]
+        if j >= columna["estatus"] or (campo.startswith("fecha_") and dentro
+                                       and not es_fecha(j) and es_fecha(nuevo)):
+            j = nuevo
+        if 0 <= j < datos.shape[1]:
+            corregidos[j] = campo
+    return corregidos, corrido
+
+
 def _es_no_financiados(nombre_hoja, campos):
     """Por el nombre de la hoja; si no lo dice, por las columnas (solo los
     financiados traen fecha de pago y documentos del contrato)."""
@@ -192,6 +233,10 @@ def leer(nombre, contenido):
             continue
         fila, campos = hallado
         no_fin = _es_no_financiados(hoja, campos.values())
+        campos, corrido = _corregir_encabezado(cruda.iloc[fila + 1:], campos)
+        if corrido:
+            avisos.append(f"La hoja «{str(hoja).strip()}» llegó con los encabezados recorridos "
+                          f"{abs(corrido)} columna(s). Se acomodaron solos; revisa que la lista esté bien.")
         tabla = cruda.iloc[fila + 1:, list(campos)].copy()
         tabla.columns = list(campos.values())
 
@@ -271,6 +316,20 @@ def _renglon_buro(fila, dias, grupo, enviar=True, nota=""):
     return None
 
 
+def excluidos_por_estatus(reporte, agencia, pdv):
+    """{estatus: folios} del PDV que no se proponen por no decir FALTANTE. Se
+    muestra en la página: un folio nunca se debe quitar sin decirlo."""
+    juntos = pd.concat([reporte.financiados, reporte.no_financiados])
+    del_pdv = juntos[(juntos["agencia"] == agencia) & (juntos["pdv"] == pdv)]
+    otros = del_pdv[~del_pdv["estatus"].map(_es_pendiente).astype(bool)]
+    return otros["estatus"].value_counts().to_dict()
+
+
+def _es_pendiente(estatus):
+    """FALTANTE, o sin estatus si no viene la columna."""
+    return not estatus or "faltant" in _clave(estatus)
+
+
 def expedientes_pendientes(reporte, agencia, pdv, hoy):
     """Renglones propuestos para el acuse de un PDV: primero los burós y luego
     los expedientes, cada grupo del más antiguo al más reciente.
@@ -282,9 +341,7 @@ def expedientes_pendientes(reporte, agencia, pdv, hoy):
     """
     def del_pdv(t):
         t = t[(t["agencia"] == agencia) & (t["pdv"] == pdv)]
-        # Solo lo que sigue como FALTANTE (o sin estatus, si no viene la columna).
-        pendiente = t["estatus"].map(lambda e: not e or "faltant" in _clave(e))
-        return t[pendiente.astype(bool)].drop_duplicates("folio")
+        return t[t["estatus"].map(_es_pendiente).astype(bool)].drop_duplicates("folio")
 
     buros, contratos = [], []
     financiados = del_pdv(reporte.financiados)
