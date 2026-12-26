@@ -121,6 +121,34 @@ def test_todas_las_versiones_dan_la_misma_lista(cual):
     assert _resumen(falt.expedientes_pendientes(reporte, ACUSE_PDV, str(PDV), HOY)) == ESPERADO
 
 
+def _encabezado_recorrido(df, *sin_titulo):
+    """Como llegó el reporte del 24/12/2026: sin algunos títulos, pero con sus
+    datos, y los demás títulos recorridos a la izquierda."""
+    titulos = [c for c in df.columns if c not in sin_titulo]
+    return pd.DataFrame([titulos + [None] * len(sin_titulo), *df.astype(object).values.tolist()])
+
+
+@pytest.mark.parametrize("hojas_mal", [("no",), ("fin",), ("fin", "no")])
+def test_encabezados_recorridos_no_pierden_folios(hojas_mal):
+    fin, no = _tablas()
+    memoria = io.BytesIO()
+    with pd.ExcelWriter(memoria) as libro:
+        for clave, hoja, df in (("fin", "Financiados ", fin), ("no", "No-Financiados ", no)):
+            if clave in hojas_mal:
+                _encabezado_recorrido(df, "Tipo_Persona", "Mes_Año").to_excel(
+                    libro, sheet_name=hoja, index=False, header=False)
+            else:
+                df.to_excel(libro, sheet_name=hoja, index=False)
+    reporte = falt.leer("semana.zip", _zip(memoria.getvalue()))
+    assert _resumen(falt.expedientes_pendientes(reporte, ACUSE_PDV, str(PDV), HOY)) == ESPERADO
+    assert len(reporte.avisos) == len(hojas_mal) and "recorridos 2" in reporte.avisos[0]
+
+
+def test_dice_cuantos_folios_quita_por_estatus():
+    reporte = falt.leer("semana.zip", _version("normal"))
+    assert falt.excluidos_por_estatus(reporte, ACUSE_PDV, str(PDV)) == {"COMPLETO": 1}
+
+
 def test_excel_suelto_sin_zip():
     fin, no = _tablas()
     reporte = falt.leer("Reporte 18122026.xlsx", _libro({"Financiados": fin, "No-Financiados": no}))
